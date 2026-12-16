@@ -41,7 +41,7 @@ Back up `~/.bun/bin/omp` before replacing it so rollback is one `install -m 755`
 
 ## Model role design
 
-Every role in [config.yml](config.yml) maps to a distinct model family and effort level based on 2 months of live production audits (see [LLM benchmarks and routing](../knowledge-base/llm-model-benchmarks-and-routing.md)):
+Every role in [config.yml](config.yml) maps to a distinct model family and effort level based on my current live production audits as of December 2026 (see [LLM benchmarks and routing](../knowledge-base/llm-model-benchmarks-and-routing.md)). Best models keep changing as new releases land; keep the role-separation architecture stable and swap specific models whenever live measurements justify it:
 
 | Role | Configured model | Where it runs |
 |---|---|---|

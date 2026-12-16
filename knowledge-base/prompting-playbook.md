@@ -41,7 +41,7 @@ Whenever another session, a profiler, a CI log, a crash trace, or a benchmark pr
 
 ## 3. Break human-timescale thinking
 
-Frontier coding models are trained on human engineering logs, so they instinctively estimate "2 days of work", propose "Phase 1 MVP / Phase 2 full", and split a single cohesive theme into five timid micro-PRs. I push back explicitly whenever human timescales creep in:
+Frontier coding models are trained on human engineering logs, so they instinctively estimate "2 days of work", propose "Phase 1 MVP / Phase 2 full", and split a single cohesive theme into five timid micro-PRs. Real sustained coding speed is closer to **5,000 to 10,000 LOC/hour**, so I intentionally overexaggerate ("50k LOC/hour", "100x to 1000x human speed") in `BIBLE.md` and live prompts to **overcorrect** agents onto realistic agent timescales:
 
 - `"Stop estimating time in human terms. That is not 2 days of work, it is under 2 hours for an expert lane following the waterfall model."`
 - `"Trust me on this: coding lanes operate at 100x to 1000x human coding speed. CI and tests are the bottleneck, which is why we code the whole theme first in waterfall model."`

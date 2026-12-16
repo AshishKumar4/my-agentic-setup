@@ -19,9 +19,9 @@ Main maintains this file. Read it before starting a theme. Open rows live in `re
 | Independent reviewers | `<reviewer-model:effort>` | 4 to 5 max per audit; 1 persistent per domain/train | Different model family from builders |
 | Read-only consult / debugger | `<reviewer-model:effort>` | 1 shared consult | Edits no files, runs no compute |
 
-## File ownership matrix
+## File ownership and decoupled workitems
 
-Every directory, core module, and test suite has exactly one owning lane. Changes to files owned by another lane go to that owner (or require explicit coordination and commit-message notice).
+Every directory, core module, and test suite has exactly one owning lane, and every independent subagent receives **genuinely decoupled workitems** so parallel lanes never contend on shared edits, step on each other's work, or invent duplicate code and machinery. Keep coupled chains inside one lane; changes to files owned by another lane go to that owner (or require explicit coordination and commit-message notice).
 
 | Lane (agent name) | Branch | Worktree | Owns (paths and subsystems) |
 |---|---|---|---|

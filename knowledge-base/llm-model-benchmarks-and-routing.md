@@ -4,6 +4,8 @@ Over 62 days (2026-10-16 to 2026-12-16), I ran 130,300+ main orchestrator turns 
 
 These are not synthetic coding benchmarks. Every observation below comes from live multi-week workloads (systems ML, GPU/TPU kernels, e-graph compilers, Rust + Lean 4/Verus formal verification, distributed infrastructure, and TypeScript/Bun tooling), along with honest caveats where comparisons were not controlled A/B trials.
 
+> **Best models keep changing:** This role map is a point-in-time snapshot of the strongest models I found on live workloads as of December 2026. Expect the specific model names to rotate as newer frontier releases arrive; what endures is the **role-separation architecture** (splitting orchestration, domain writing, formal proofs, independent cross-family review/debugging, live advising, and fast search) and re-measuring new releases against real landed-vs-returned rates and defect counts before switching.
+
 ## 1. Current production role map (2026-12-16)
 
 | Role | Primary model + effort | Backup / specialist | Why this pairing won |

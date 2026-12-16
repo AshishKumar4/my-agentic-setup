@@ -19,14 +19,16 @@ Deliver `<concrete observable user/system outcome>` in one complete waterfall th
 - Cross-seam decisions already settled: `<1 to 3 bullets, or "none; send a short plan for one round trip if a public API or cross-lane seam changes">`.
 - Class-invariant rule: when fixing a defect, name the broken class invariant, collapse duplicated inline checks onto one shared helper, and sweep all sibling functions and repo-wide consumers in the same commit.
 - Zero brittleness (P0): introduce no arbitrary static caps, error-string matching, silent fallbacks, or default-mode precision/perf taxes, and remove any encountered in touched files.
-- Scope discipline: build the whole theme before running tests or review; fold any known bugs in your files into this theme; touch no files owned by other lanes without coordinating with their owner.
+- Scope discipline: complete planning/design validation and code the whole theme upfront before entering CI/review; fold any known bugs in your files into this theme; keep work decoupled and touch no files owned by other lanes without coordinating with their owner.
 
 ## Verification and queueing
 
-1. Run targeted red-on-parent / green-on-head node IDs (`<test_runner_cmd>`).
-2. Run one fast direct-importer pass (`<= 60s`) plus `<composed_e2e_test>` if touching core shared modules.
-3. Run 1 local pass on your persistent cross-model reviewer (`<ReviewerAgent>`, loading `skill://thermo-nuclear-code-quality-review`); fix P0/P1 findings and confirm P0s only.
-4. Queue the final SHA (`<queue_add_cmd>`) and immediately start the next item in your `BACKLOG.md` without waiting on train CI.
+1. Run CI checks and persistent cross-model review in parallel for a few bounded diminishing rounds:
+   - targeted red-on-parent / green-on-head node IDs (`<test_runner_cmd>`);
+   - one fast direct-importer pass (`<= 60s`) plus `<composed_e2e_test>` if touching core shared modules;
+   - persistent cross-model reviewer (`<ReviewerAgent>`, loading `skill://thermo-nuclear-code-quality-review`).
+2. Fix **all P0s and most P1s** (confirm P0 fixes only). Move remaining minor P1s, P2s, and P3s into the backlog to batch inside future themes alongside similar work rather than stalling this theme.
+3. Queue the final SHA (`<queue_add_cmd>`) and immediately start the next item in your `BACKLOG.md` without waiting on train CI.
 
 ## Return contract (plain and short)
 

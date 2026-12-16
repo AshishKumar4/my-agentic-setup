@@ -12,7 +12,7 @@ The files at the repository root document my personal Linux workstation setup ac
 
 | Path | What it holds |
 |---|---|
-| [START-HERE.md](START-HERE.md) | 15-minute onboarding guide and the seven habits behind this setup's velocity |
+| [START-HERE.md](START-HERE.md) | 15-minute onboarding guide and the eight habits behind this setup's velocity |
 | [AGENTS.md](AGENTS.md) | Sanitized snapshot of my personal global rules (live symlinked copy lives in [AshishKumar4/skills](https://github.com/AshishKumar4/skills)) |
 | [omp/README.md](omp/README.md) | Personal OMP fork overview, model role split, compaction safety, hooks, and build steps |
 | [omp/config.yml](omp/config.yml) | Sanitized model roles, fallback chains, compaction order, memory backend, and tool flags |
@@ -24,10 +24,11 @@ The files at the repository root document my personal Linux workstation setup ac
 | [omp/hooks/pre/ban-detachers.ts](omp/hooks/pre/ban-detachers.ts) | Pre-tool hook blocking `setsid`, `nohup`, and `disown` so background jobs always wake `wait` |
 | [omp/extensions/dump-payload.ts](omp/extensions/dump-payload.ts) | Opt-in wire-payload dumper for verifying prompt-cache breakpoints |
 | [templates/README.md](templates/README.md) | 7 copy-pasteable templates (`BIBLE.md`, `PLAN.md`, waterfall briefs, composed reviews, twice-daily audits, handovers, session audits) |
-| [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md) | Persistent domain lanes (0, 2 to 4, and 8 to 10 lanes), waterfall themes, cooperative multitasking, `agent://` actor messaging, and live advisor watchdogs |
+| [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md) | Persistent domain lanes (0, 2 to 4, and 8 to 10 lanes), decoupled ownership, waterfall themes, cooperative multitasking, `agent://` actor messaging, and live advisor watchdogs |
 | [knowledge-base/land-queue-and-ci.md](knowledge-base/land-queue-and-ci.md) | Composed train CI (peaking at 30 trains and 119 heads/day), binary batch splitting, risk-based review routing, ledger trailers, and cache hygiene |
+| [knowledge-base/formal-verification-with-agents.md](knowledge-base/formal-verification-with-agents.md) | Formal verification with Lean 4, Verus, Aeneas/Charon, and Kani: verified cores, unbounded Rust proofs, algorithm-first proofs, and anti-proof-theater CI gates |
 | [knowledge-base/full-stack-ui-and-delivery.md](knowledge-base/full-stack-ui-and-delivery.md) | UI/UX craft with coding agents, staging-first continuous delivery, schema governance, and Linux/systemd workstation hygiene |
-| [knowledge-base/llm-model-benchmarks-and-routing.md](knowledge-base/llm-model-benchmarks-and-routing.md) | 2-month empirical findings across Opus 5.5, Gemini 4 Neon, GPT-6.2/6.3 Astra, GPT-6.1/6.2 Sol, Fable 5.2, Sonnet 5.5, Terra 6.1, and SWE-2 |
+| [knowledge-base/llm-model-benchmarks-and-routing.md](knowledge-base/llm-model-benchmarks-and-routing.md) | Living December 2026 model snapshot and durable role-separation architecture across Opus, Neon, Astra, Sol, Fable, Sonnet, Terra, and SWE-2 |
 | [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md) | Real prompting style, blunt steering, raw evidence packets, anti-bureaucracy pushback, and compaction recovery |
 | [knowledge-base/meta-audits-and-failure-modes.md](knowledge-base/meta-audits-and-failure-modes.md) | The 95% escape-bug audit, 568-verdict reviewer spend breakdown, 32-P0 brittleness audit, 85% layered-review proof, and Main's 12 failure modes |
 | [knowledge-base/engineering-philosophy.md](knowledge-base/engineering-philosophy.md) | Derive over declare, zero brittleness, fast by default, deep modules, behavioral E2E testing, formal verification, and `Waste`/`Decision` logs |

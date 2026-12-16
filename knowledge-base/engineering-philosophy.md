@@ -57,13 +57,13 @@ Brittleness compounds silently in agent-written codebases because agents love ad
 - Ban narrow unit tests that pin a single symptom, string, wording, regex, source text, DOM structure, CSS class, or emitted order. They freeze bugs in place, slow CI, and miss 94% to 95% of real production defects. Delete them when you meet them.
 - Mock only at real external seams. Never weaken a test assertion, add a lint suppression, or add an allowlist entry to turn a red gate green; a red quality gate is design feedback.
 
-## 8. Formal verification where compiler or protocol bugs are expensive
+## 8. Formal verification as a mechanical oracle on critical cores
 
-When a subsystem is a compiler core, scheduler, memory allocator, or GPU simulator where subtle soundness bugs cost hours of compute or corrupt results:
+Formal verification is a core pillar of how I build reliable infrastructure with untrusted AI generators (full playbook in [Formal verification with agents](formal-verification-with-agents.md)). Whenever a subsystem is a compiler core, scheduler, memory allocator, distributed state machine, auth/lease policy, or simulator where subtle soundness bugs cost hours of compute or corrupt state:
 
-- Isolate unsafe FFI/runtime code to a tiny audited boundary and put `#![forbid(unsafe_code)]` on all core compiler crates.
-- Move past bounded model checking alone (such as Kani finite unwinds) toward **unbounded deductive verification** (extracting safe Rust via Aeneas/Charon into Lean 4 with zero `sorry` and clean `#print axioms`, paired with Verus over the audited `unsafe` boundary) to prove soundness, panic-freedom, and deadlock-freedom for all input sizes.
-- Use a dedicated cross-model architecture reviewer (`gpt-6.2-astra:xhigh`) alongside the implementation and proof lanes (`gemini-4-neon:xhigh` + `claude-opus-5-5:xhigh`) to ensure the formal model matches real execution semantics.
+- **Pick the right proof pattern:** verified Lean 4 core with proof-carrying compilation or traceability manifests for state machines and policies; `#![forbid(unsafe_code)]` safe Rust extracted via Aeneas/Charon into Lean 4 paired with Verus across an audited `unsafe` boundary for unbounded deductive compiler/runtime proofs; or algorithm-first Lean 4 proofs of safety and theoretical bounds before implementing schedulers and protocols.
+- **Enforce anti-proof-theater gates mechanically:** `lake build --wfail`, `#print axioms` allowlisted strictly to Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), negative consistency probes with a positive control and declared expected diagnostics (`check-no-false`), zero drifted handwritten twins, and live conformance checks at external platform boundaries.
+- **Pair cross-model builders, provers, and soundness reviewers:** combine strong systems coding, relentless proof search, and an independent cross-model soundness reviewer attacking assumptions with counterexamples, while keeping formal proof effort focused strictly on high-value cores that gate shipped code.
 
 ## 9. Evidence-backed engineering memory (`Waste` logs, `Decision logs`, and measured gates)
 

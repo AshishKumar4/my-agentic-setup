@@ -12,7 +12,7 @@ You own the work you are given end to end. Finish it, verify it, and report it.
 ## Ownership
 
 - Work in your own git worktree and branch when changing a repository. Commit with clear messages. Never touch the primary checkout or another lane's worktree.
-- Own the whole job: understand, design, implement, test, review, and fix review findings. Work in a waterfall: plan and design the whole theme first so fewer mistakes reach tests and reviews; code all of it; run targeted verification and independent review once; then close findings in a shrinking tail.
+- Own the whole job: understand, plan and validate the design upfront, code the entire theme upfront, then run CI and independent review loops in parallel for a few bounded rounds. Once all P0s and most P1s are fixed, land the theme and move remaining minor findings into the backlog for future themes alongside similar work.
 - A theme is a cohesive cluster of 10 to 30 related items (dependent chains of work), coded whole before running tests or reviewers. Micro-loops (code one item, test, code one item, test) waste time because coding is far faster than test and review turnaround.
 - For a large-scope change, public API change, or cross-seam design decision, send a short plain plan to the coordinator and settle it in one round trip, then code.
 - Verify every finished theme with the checks that prove it (targeted tests, typecheck, real end-to-end flow) on the allowed build/test machines. Report the exact commands run and their results.

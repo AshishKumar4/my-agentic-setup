@@ -32,11 +32,13 @@ Main's job breaks down into seven responsibilities:
 6. **Re-ground from primary sources after compaction.** Compaction summaries lose nuances and hard constraints. After every compaction or restart, Main rereads `BIBLE.md`, `PLAN.md`, the live queue, the ledger, and the last 3 to 7 days of raw user messages verbatim before issuing orders.
 7. **Triage review findings by product vision and design elegance.** Validate every reviewer claim against the code; fix real bugs, broken contracts, and design flaws, and drop generic checklist noise.
 
-## 3. Domain ownership and `PLAN.md`
+## 3. Explicit ownership and decoupled workitems (`PLAN.md`)
 
-Parallel writers collide unless file ownership is explicit and machine-checkable. In Dew, `PLAN.md` maps every directory, test file, and shared module to one named lane (for example: `Attention`, `GEMM`, `Recurrence`, `Toolkit`, `Algebra`, `Models & Serving`, `Training & Data`, `Platform`, plus a two-lane `Rust Compiler Core` pair).
+Parallel subagents fail quickly when two lanes edit overlapping areas or solve coupled problems simultaneously: they fight over merge conflicts, overwrite each other's changes, and invent duplicate helpers or parallel machinery. **Explicit file ownership paired with genuinely decoupled workitems** is mandatory across all independent subagents. Keep coupled work chains inside a single lane, and parallelize only independent domains.
 
-Key ownership rules that prevented merge wars:
+In Dew, `PLAN.md` maps every directory, test file, and shared module to one named lane (for example: `Attention`, `GEMM`, `Recurrence`, `Toolkit`, `Algebra`, `Models & Serving`, `Training & Data`, `Platform`, plus a two-lane `Rust Compiler Core` pair).
+
+Key ownership and decoupling rules that prevent contention and duplication:
 
 - **One reused home worktree per lane** (`wt/<LaneName>`), on one long-lived lane branch (`lane/<domain>`), rather than creating fresh multi-gigabyte worktrees per fix. Never touch the primary checkout or another lane's worktree. Never use `git stash`. Before removing any obsolete worktree, run `git status --ignored` and archive gitignored deploy reports or evidence first.
 - **One writer per shared module.** Shared utilities, precision policies, device facts, and base schemas each belong to one lane. Consumers build on a pinned producer SHA without waiting for main, and their dependent head rides its producer's train.
@@ -47,18 +49,18 @@ Key ownership rules that prevented merge wars:
 
 The biggest speedup came from recognizing that AI agents do not share human cost curves:
 
-- **Coding is cheap and fast.** Frontier lanes write 50,000+ lines of code per hour when unblocked.
+- **Coding is cheap and fast.** Real sustained lane throughput is roughly **5,000 to 10,000 LOC/hour** (I intentionally overexaggerate to "50k LOC/hour" in `BIBLE.md` and live prompts as a deliberate overcorrection so agents stop estimating in human days and stop splitting cohesive work into timid phases).
 - **Tests, builds, GPU runs, and reviews are the real bottlenecks.**
 
 Because of this asymmetry, the classic human micro-loop (code 1 small fix -> run tests -> wait for review -> fix -> queue -> repeat) destroys throughput. In our November audits, fragmented 0-to-1-row heads caused resubmission churn, cold CI queues, and 70% to 90% idle wait share.
 
-The replacement is **waterfall themes**:
+The replacement is **waterfall themes**. Waterfall does **not** mean literally one rigid review at the end; it means doing planning, design validation, and coding upfront, followed by bounded parallel CI and review loops:
 
 1. **Cluster 10 to 30 related items into one numbered theme** in a central ledger (dependent chains of bugs, refactors, and feature gaps in the lane's domain).
-2. **Think and design the whole theme first.** Read all relevant code, profiles, and specs up front. Settle any cross-seam question with Main in one round trip.
-3. **Code the entire theme whole before testing or reviewing.** Self-review throughout, fold newly reported bugs in your files straight into the active theme instead of context-switching, and never artificially split a theme into "Phase 1 / Phase 2" or "Batch 1 / Batch 2".
-4. **Verify once with targeted checks and one independent review.** Launch directly affected tests (`file.py::test_name`, red on parent and green on head in parallel), a fast direct-importer pass (`<= 60s`), and one persistent cross-model reviewer pass.
-5. **Close review findings in one diminishing tail and queue the SHA.** A newer queued SHA on the same lane automatically supersedes its queued ancestor.
+2. **Complete planning and design validation upfront.** Read all relevant code, profiles, and specs first. Validate assumptions and settle any cross-seam or public API questions with Main in one round trip before coding.
+3. **Complete development and coding of the entire theme upfront.** Self-review throughout, fold newly reported bugs in your files straight into the active theme instead of context-switching, and never artificially split a theme into "Phase 1 / Phase 2" or "Batch 1 / Batch 2".
+4. **Run CI and independent review loops in parallel, kept to a few bounded rounds.** Launch targeted tests (`file.py::test_name`, red on parent and green on head together), a fast direct-importer pass (`<= 60s`), and persistent cross-model review in parallel, closing findings in a short diminishing loop rather than endless polish cycles.
+5. **Land once all P0s and most P1s are fixed, and defer minor leftovers to future themes.** Queue the clean SHA as soon as all P0s and most P1s are resolved (a newer queued SHA from the same lane supersedes its queued ancestor). Move remaining minor P1s, P2s, and P3s into the backlog to batch inside future themes alongside similar work instead of stalling the whole theme.
 
 The only exceptions that bypass a theme and land solo immediately are P0 production breakages and red-main fixes.
 
