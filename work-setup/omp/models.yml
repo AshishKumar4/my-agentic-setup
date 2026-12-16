@@ -1,0 +1,26 @@
+# Sanitized pattern for ~/.omp/agent/models.yml (2026-12-16).
+#
+# Use modelOverrides when a proxy or gateway advertises conservative context limits
+# (for example 300K or 400K) for models that support 1M tokens upstream.
+# Always record the date and measured request size that verified the higher limit.
+#
+# Replace <provider> with the provider id registered in OMP.
+
+providers:
+  <provider>:
+    modelOverrides:
+      # Example: gateway config declared 300K/400K; verified with a >400K prompt returning HTTP 200.
+      claude-opus-5-5:
+        contextWindow: 1000000
+      claude-opus-5:
+        contextWindow: 1000000
+      claude-opus-4-8:
+        contextWindow: 1000000
+      claude-opus-4-7:
+        contextWindow: 1000000
+      claude-opus-4-6:
+        contextWindow: 1000000
+      # Example: gateway config declared 400,000 while model docs state 1,048,576;
+      # verified with a ~580K-token prompt completing through the gateway.
+      gemini-4-neon:
+        contextWindow: 1048576

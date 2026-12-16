@@ -1,0 +1,66 @@
+# Sanitized snapshot of ~/.omp/agent/config.yml (2026-12-16).
+# Replace <provider> with your configured provider or gateway id
+# (for example: anthropic, openai, google, openrouter, or a custom gateway).
+
+symbolPreset: unicode
+theme:
+  dark: titanium
+setupVersion: 3
+
+# Split roles by strength and model family so builders and reviewers stay independent.
+modelRoles:
+  default: <provider>/gemini-4-neon
+  smol: <provider>/claude-sonnet-5-5:xhigh
+  task: <provider>/claude-fable-5-2:xhigh
+  advisor: <provider>/gpt-6.3-astra:xhigh
+  slow: <provider>/gpt-6.3-astra
+  plan: anthropic/claude-opus-5-5
+  tiny: workers-ai/@cf/zai-org/glm-5.3
+  CONTENT_WRITER: <provider>/gemini-4-neon:high
+
+composer:
+  shape: box
+
+dev:
+  autoqaConsent: denied
+
+# Fallback chains stay defined for manual opt-in; automatic model switching is off
+# so sessions do not silently degrade to a weaker model on transient errors.
+retry:
+  fallbackChains:
+    smol:
+      - <provider>/kimi-k3
+    advisor:
+      - <provider>/kimi-k3
+      - anthropic/claude-opus-4-5
+    task:
+      - <provider>/kimi-k3
+  modelFallback: false
+
+cycleOrder:
+  - smol
+  - default
+
+defaultThinkingLevel: auto
+
+# Mechanical shake runs first, then native remote compaction where supported,
+# then snapcompact (dense image archival), then LLM soft summary and handoff.
+# Idle compaction is off so 1M-window sessions do not get shaken at 200K on cold resume.
+compaction:
+  methodOrder:
+    - shake
+    - remote
+    - snapcompact
+    - soft
+    - handoff
+  idleEnabled: false
+
+# Pin read-only review lanes to a different model family than the primary builder.
+task:
+  agentModelOverrides:
+    reviewer: <provider>/gpt-6.3-astra
+    security-reviewer: <provider>/gpt-6.3-astra
+
+# Pin updates manually when avoiding an upstream regression (see omp/README.md).
+update:
+  auto: false
