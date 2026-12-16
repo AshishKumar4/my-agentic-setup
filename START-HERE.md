@@ -1,6 +1,6 @@
 # Start here: adopt this agentic workflow
 
-This guide shows how I run high-velocity, multi-agent software engineering on my personal Linux workstation. Over 62 days (2026-10-16 to 2026-12-16), this setup sustained 5,758 direct prompts, 9,825 subagent transcripts, 46,683 commits on Dew's main branch, and peak delivery of 30 composed CI trains (119 heads) per day.
+This guide shows how I run high-velocity, multi-agent software engineering on my personal Linux workstation across both full-stack web/edge/CLI products and large modular systems libraries. Over a 62-day window (2026-10-16 to 2026-12-16) and a preceding 3-month full-stack build (Aug 15 to Nov 25), this setup sustained 8,200+ direct prompts, 14,200+ subagent transcripts, 59,000+ merged commits, and peak delivery of 30 composed CI trains (119 heads) per day.
 
 This repository is the operator handbook and archive for my agentic engineering setup. The root documents my personal Linux workstation setup (grounded in 62 days of transcripts through 2026-12-16); my work-machine handbook sits in [work-setup/](work-setup/README.md). My live symlinked global rules and skill library live in [AshishKumar4/skills](https://github.com/AshishKumar4/skills).
 
@@ -49,7 +49,7 @@ Run `omp auth` to sign in to your providers, replace the placeholder IDs in `con
 Do not run every role on one model. Separate orchestration, domain coding, independent review, and fast search across at least two frontier families (details and measured comparisons in [LLM benchmarks and routing](knowledge-base/llm-model-benchmarks-and-routing.md)):
 
 - **Main orchestrator (`default` / `NEON`):** Gemini 4 Neon (`xhigh`) for multi-lane coordination and long-horizon sessions, or GPT-6.3 Astra (`max`) for single-thread deep work.
-- **Persistent dev lanes (`slow` / `expert`):** Claude Opus 5.5 (`xhigh`) for steady-state domain ownership; pair with Gemini 4 Neon (`xhigh`) or GPT-6.2/6.3 Astra (`high`/`xhigh`) on greenfield compiler or high-complexity themes.
+- **Persistent dev lanes (`slow` / `expert`):** Claude Opus 5.5 (`xhigh`) for steady-state domain ownership and all UI/UX work (never use `reviewer`, `scout`, or `debugger` lanes on UI/UX); pair with Gemini 4 Neon (`xhigh`) or GPT-6.2/6.3 Astra (`high`/`xhigh`) on greenfield compiler or high-complexity themes.
 - **Independent reviewer, debugger, and consult (`REVIEWER` / `DEBUGGER`):** GPT-6.2 Sol (`xhigh`), always from a different family than the builder, kept persistent per domain to preserve prompt cache.
 - **Live advisor (`advisor`):** GPT-6.3 Astra (`high`) loaded with [omp/agents/watchdog.md](omp/agents/watchdog.md) to catch Main's drift mid-turn.
 - **Scouts (`smol`) and mechanical commits (`commit` / `tiny`):** GPT-6.1 Terra (`xhigh`) for scouts and Devin SWE-2 (`max`) for commits and titles.
@@ -78,11 +78,12 @@ Tools and configs only create the floor. Most of the speedup comes from how you 
 
 ## Where to go next
 
-- [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md): lane topology, waterfall themes, wait-share control, and `WATCHDOG.md`.
-- [knowledge-base/land-queue-and-ci.md](knowledge-base/land-queue-and-ci.md): composed train CI, causal red attribution, and avoiding cache/test collapse.
+- [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md): lane topology (0, 2 to 4, and 8 to 10 lanes), waterfall themes, wait-share control, and `WATCHDOG.md`.
+- [knowledge-base/land-queue-and-ci.md](knowledge-base/land-queue-and-ci.md): composed train CI, binary batch splitting, risk-based review routing, ledger trailers, and cache hygiene.
+- [knowledge-base/full-stack-ui-and-delivery.md](knowledge-base/full-stack-ui-and-delivery.md): UI/UX craft with agents, staging-first continuous delivery, schema governance, and Linux/systemd workstation hygiene.
 - [knowledge-base/llm-model-benchmarks-and-routing.md](knowledge-base/llm-model-benchmarks-and-routing.md): 2-month empirical findings on which models win which roles.
-- [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md): real prompting patterns and pushback templates from 5,758 prompts.
+- [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md): real prompting patterns and pushback templates from 5,758+ prompts.
 - [knowledge-base/meta-audits-and-failure-modes.md](knowledge-base/meta-audits-and-failure-modes.md): empirical failure data from 568 review verdicts and 1,751 audit observations.
-- [knowledge-base/engineering-philosophy.md](knowledge-base/engineering-philosophy.md): derive over declare, zero brittleness, behavioral E2E testing, and formal verification.
-- [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md): measured 62-day session metrics.
+- [knowledge-base/engineering-philosophy.md](knowledge-base/engineering-philosophy.md): derive over declare, zero brittleness, behavioral E2E testing, formal verification, and `Waste`/`Decision` logs.
+- [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md): measured personal workstation telemetry across full-stack and systems builds.
 - [templates/README.md](templates/README.md): 7 ready-to-use operational templates.

@@ -9,7 +9,8 @@ These are not synthetic coding benchmarks. Every observation below comes from li
 | Role | Primary model + effort | Backup / specialist | Why this pairing won |
 |---|---|---|---|
 | **Main orchestrator (multi-lane)** | `antigravity-cli/gemini-4-neon:xhigh` | `openai-codex/gpt-6.3-astra:max` (single-session) | Best long-horizon architectural synthesis, fastest multi-tool turns, and strongest cross-domain reasoning once OMP sync keeps its context unbroken. |
-| **Core persistent dev lanes (`expert`)** | `anthropic/claude-opus-5-5:xhigh` | `antigravity-cli/gemini-4-neon:xhigh` or `openai-codex/gpt-6.3-astra:high` on selected high-complexity tracks | Most dependable sustained implementation across 8+ concurrent domain lanes; highest rate of landed defaults that hold without follow-up breakage. |
+| **Core persistent dev lanes (`expert`)** | `anthropic/claude-opus-5-5:xhigh` | `antigravity-cli/gemini-4-neon:xhigh` or `openai-codex/gpt-6.3-astra:high` on selected high-complexity tracks | Most dependable sustained implementation across concurrent domain lanes; highest rate of landed defaults that hold without follow-up breakage. |
+| **UI/UX design and frontend lanes (`expert`)** | `anthropic/claude-opus-5-5:xhigh` | None (never `reviewer`, `scout`, or `debugger`) | Strongest visual craft, layout discipline, and design-system adherence; review/search models consistently degrade UI when asked to critique or tweak visuals. |
 | **Greenfield compiler + formal proofs** | Pair: `gemini-4-neon:xhigh` (core Rust compiler) + `claude-opus-5-5:xhigh` (Lean 4/Verus proofs) | Dedicated `gpt-6.2-astra:xhigh` architecture reviewer | Neon drives rapid clean systems architecture and Python deletion; Opus grinds through exhaustive Aeneas/Lean 4 and Verus proof obligations; Astra audits soundness and stage boundaries. |
 | **Code review, train review & audits (`REVIEWER`)** | `openai-codex/gpt-6.2-sol:xhigh` | `openai-codex/gpt-6.2-astra:xhigh` (compiler/formal) | Sharpest cross-model bug hunter; catches silent bugs, sibling divergences, and contract breaks that Anthropic and Gemini builders miss. Strictly better than retired `gpt-6.1-sol`. |
 | **Root-cause debugging & consults (`DEBUGGER`, `SolConsult`)** | `openai-codex/gpt-6.2-sol:xhigh` | None | Relentless trace-and-verify discipline; never hand-waves past a failing witness. |
@@ -24,7 +25,7 @@ These are not synthetic coding benchmarks. Every observation below comes from li
 - **Where it shines:** Persistent domain-owning `expert` lanes executing 10-to-30-item waterfall themes. In Dew's Dec 3 session audit (Oct 25 to Dec 3, not a controlled A/B):
   - **GEMM kernels:** Opus shipped the most defaults that held on main (**86 published / 55 returned**, compared to Neon GEMM's **10 published / 30 returned**).
   - **Algebra engine:** Slower per head than Sol, but shipped zero P0s in the audited window (compared to Sol's 6 P0s).
-  - **Formal verification partner:** Pairs cleanly with Neon on unbounded Lean 4 / Verus proof work (`RimeVerifyOpus`).
+  - **Formal verification partner:** Pairs cleanly with Neon on unbounded Lean 4 / Verus proof obligations.
 - **Observed failure modes:**
   - **Poor Main orchestrator over multi-week sessions:** Repeatedly added defensive bureaucracy, extra gates, canaries, and temporary ledgers after incidents; forgot standing owner orders across compactions; overstated subcomponent completion as "DONE"; and serialized heads instead of letting waterfall themes flow.
   - **Defensive guard creep and CPU-only guesses:** When unchecked, Opus coding lanes tend to add static safety caps (`MAX_*`, `WIDTH` ceilings), conservative mode gates, and precision taxes that silently disable fast GPU paths. Hardening [omp/agents/expert.md](../omp/agents/expert.md) and [omp/agents/reviewer.md](../omp/agents/reviewer.md) to block every eliminable guard at P0 directly counters this habit.
@@ -50,7 +51,7 @@ These are not synthetic coding benchmarks. Every observation below comes from li
 
 ### GPT-6.2 Astra & GPT-6.3 Astra (`high` / `xhigh` / `max`)
 - **Where it shines:**
-  - **Deep single-shot reasoning, high-stakes compiler/architecture reviews (`AstraRustReviewer` on `gpt-6.2-astra:xhigh`), live advisor role, and targeted massive waterfall themes.**
+  - **Deep single-shot reasoning, high-stakes compiler/architecture reviews (`gpt-6.2-astra:xhigh`), live advisor role, and targeted massive waterfall themes.**
   - When reasoning effort actually engages deeply, Astra spots subtle soundness, concurrency, and cross-layer design holes faster than any other model.
 - **Observed failure modes (critical harness finding):**
   - **ChatGPT/Codex OAuth low-thinking quirk (Dec 12 investigation):** When running GPT-6.3 Astra through Codex OAuth sign-in, OpenAI's backend spent noticeably fewer reasoning tokens than equivalent API-key calls even when OMP sent `reasoning: { effort: "max", summary: "auto", context: "all_turns" }` verbatim (confirmed matching upstream `openai/codex` behavior). This made Astra feel under-thought as a long-running Main orchestrator on Dew, where it also fell into polling/eval waits and stalled multi-lane flow.
@@ -59,11 +60,11 @@ These are not synthetic coding benchmarks. Every observation below comes from li
 ### Claude Fable 5.2
 - **Findings from November trials:** Tested both as Main orchestrator and on specialist expert lanes.
   - Capable on general software tasks, but on multi-lane orchestration it proved **overly cautious and slow to commit**, adding unnecessary approval stops, extra verification runs, and conservative reversals.
-  - On kernel optimization and frontier ML work, it did not justify its higher quota burn over Opus 5.5 `xhigh`. We retired Fable from Main and banned it from consult lanes.
+  - On kernel optimization and systems ML work, it did not justify its higher quota burn over Opus 5.5 `xhigh`. We retired Fable from Main and banned it from consult lanes.
 
 ### Secondary & fast models (Sonnet 5.5, Terra 6.1, SWE-2, Muse Wonder, Gemini Argon, Grok 4.7)
 - **`devin/swe-2:max`:** Fast, reliable default for `commit` and `tiny` roles.
-- **`openai-codex/gpt-6.1-terra:xhigh`:** Strong default for `smol` read-only scouts; compresses large code searches cleanly.
+- **`openai-codex/gpt-6.1-terra:xhigh`:** Strong default for `smol` read-only scouts; compresses large code searches cleanly. Earlier Haiku scouts proved too weak for analysis or validation (leading to a temporary scout ban before moving `smol` to Terra 6.1); scouts still map and collect only, while `reviewer` validates claims.
 - **`anthropic/claude-sonnet-5-5:xhigh`:** Reliable for bounded `task` helpers and fast backup scouts; noticeably weaker than Opus 5.5 on multi-file domain ownership.
 - **`muse-code/muse-wonder-full-1.0`:** Tested head-to-head against Sol 6.1 for reviews in October; produced useful second opinions and stays in fallback chains, though Sol 6.2 remains the primary reviewer.
 - **`google-antigravity/gemini-4-argon`:** Fast, but poorly calibrated in confidence/severity judgments; kept off critical review paths.
@@ -71,8 +72,9 @@ These are not synthetic coding benchmarks. Every observation below comes from li
 
 ## 3. Operational rules that matter more than model choice
 
-Three findings held across every model swap we tried:
+Four findings held across every model swap we tried:
 
 1. **Cross-family review is non-negotiable.** Never review Claude code only with Claude, or Gemini code only with Gemini. Shared training biases cause same-family reviewers to agree with the author's blind spots.
 2. **Process failures beat model intelligence.** Our Dec 3 audit concluded that *no model saved Main from bad process*: when Main ran blocking train reviews, added bureaucracy after incidents, skipped raw owner messages after compaction, or fed lanes 1-row fragments, Opus, Fable, Astra, and Neon all stalled. Fixing the workflow in `BIBLE.md` and `reviewer.md` gave a larger jump in shipping quality than any single model upgrade.
 3. **Reuse persistent reviewer sessions.** Spawning a fresh reviewer per commit destroys prompt cache and forces the reviewer to reread the entire subsystem every time. Keeping one persistent `reviewer` session per domain (and one persistent `TrainReviewer` for trains), rotating only near context limits or when concurrent reviews need a second slot, cut review latency and token spend sharply while improving architectural continuity.
+4. **Separate cheap dev infrastructure from rationed frontier model spend.** Never skip CI runs, staging probes, or remote builds to save pennies on cheap infrastructure, and never burn frontier coding subscriptions (Opus, Sol, Sonnet) on bulk 20-to-30-job evals, judges, or probe fan-outs; route bulk evals to cheap fast models or dedicated eval quotas.

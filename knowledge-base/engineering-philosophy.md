@@ -1,6 +1,6 @@
 # Engineering philosophy
 
-Speed without architectural discipline produces 500,000 lines of unmaintainable code in a month. These eight principles govern how I design systems and review every change across both personal and work codebases.
+Speed without architectural discipline produces 500,000 lines of unmaintainable code in a month. These nine principles govern how I design systems and review every change across full-stack products and large systems codebases.
 
 ## 1. Derive, do not declare
 
@@ -22,7 +22,8 @@ Every bug investigation asks two questions before writing code: *did a duplicate
 
 Never build a parallel mini-interpreter, fetch shim, or shadow runtime beside a framework you already depend on.
 
-- Use every SDK, compiler, and framework through its designed extension points (model interfaces, middleware, compiler passes, structured custom calls).
+- Use every SDK, compiler, and framework through its designed extension points (model interfaces, middleware stacks, compiler passes, structured custom calls). Code audits must ask *whether each framework is used as designed*, not only whether code is duplicated.
+- Adopt first-party and upstream improvements aggressively: at every release cut, check upstream releases, adopt new capabilities, and delete local workarounds or patches they make obsolete. Keep vendored rule sets pinned with a manifest and drift test so local strengthenings remain strict supersets on every sync.
 - When an upstream library has a genuine boundary defect (for example, a missing VJP rule, a 2 GiB protobuf serialization wall, or a broken layout rule), prefer three options in order: public APIs first, a clean upstream-style patch in a single unified fork, and import-time shims only with an exact version pin and deletion condition.
 - Never keep a second legacy path beside a replacement. Delete superseded machinery immediately.
 
@@ -63,3 +64,17 @@ When a subsystem is a compiler core, scheduler, memory allocator, or GPU simulat
 - Isolate unsafe FFI/runtime code to a tiny audited boundary and put `#![forbid(unsafe_code)]` on all core compiler crates.
 - Move past bounded model checking alone (such as Kani finite unwinds) toward **unbounded deductive verification** (extracting safe Rust via Aeneas/Charon into Lean 4 with zero `sorry` and clean `#print axioms`, paired with Verus over the audited `unsafe` boundary) to prove soundness, panic-freedom, and deadlock-freedom for all input sizes.
 - Use a dedicated cross-model architecture reviewer (`gpt-6.2-astra:xhigh`) alongside the implementation and proof lanes (`gemini-4-neon:xhigh` + `claude-opus-5-5:xhigh`) to ensure the formal model matches real execution semantics.
+
+## 9. Evidence-backed engineering memory (`Waste` logs, `Decision logs`, and measured gates)
+
+Long-lived agent codebases repeat the same performance and architecture mistakes unless prior lessons carry concrete numbers and enforceable rules:
+
+- **Maintain a dated `## Waste` log in project `AGENTS.md`.** Whenever an over-engineering defect or hidden performance tax is found and deleted, record the date, the exact before/after measurement (allocations, alarms, SQL statements, latency), and one reusable engineering rule. Patterns that paid off repeatedly across builds:
+  - *Validate at trust boundaries only* (providers, clients, rows, RPCs), never re-validating an isolate's own typed in-process values.
+  - *A retry names the state change that can make it succeed; a blind clock is not one.* Park definitive or credential refusals until config, code, or user input changes.
+  - *Keep per-step history work flat in conversation length.* Extend what the last step built or walk in place; any per-step pass over full history makes long turns quadratic.
+  - *Tearing a resource down ends its own retries and wakes first*, not only its current running instance.
+  - *A yes-or-no question asks a yes-or-no read.* Never fetch and join hundreds of records only to check existence.
+  - *Delete exploration probes the same week a design search closes*, citing the parent commit SHA in the decision log if the script is ever needed again.
+- **Record subsystem `Decision logs` and enforce measured reversals.** A subsystem decision log holds settled design decisions alongside the date, commit, and measurement that proved each one (unmeasured entries are labeled hypotheses). Any change proposing to reverse a logged decision must name the entry and re-run its measurement under both shapes before landing.
+- **Pin platform behavior only from dated real-platform measurements.** Any gate asserting what a runtime, SDK, or hosted service does must cite a dated measurement on the real platform in its header. Unmeasured gates and optimistic fakes routinely enforce the exact regression they were meant to prevent.

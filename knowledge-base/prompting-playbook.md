@@ -5,7 +5,7 @@ This playbook distills how I actually drive coding agents at high velocity, grou
 | Workspace | Human messages | `ask` answers | Median length | p75 length | p90 length |
 |---|---:|---:|---:|---:|---:|
 | Large multi-lane systems library (Dew) | 3,271 | 439 | 139 chars | 320 chars | 655 chars |
-| Research and training workflows | 2,193 | 243 | 99 chars | 236 chars | 508 chars |
+| Single-lane experimental project | 2,193 | 243 | 99 chars | 236 chars | 508 chars |
 | OMP fork, host ops, and tooling | 294 | 57 | 73 chars | 142 chars | 238 chars |
 
 My prompts stay short because standing standards live in [AGENTS.md](../AGENTS.md) and each project's `BIBLE.md`. Live prompts set direction, paste raw external evidence, cut bureaucracy, enforce root fixes, and break agent drift immediately.
@@ -17,9 +17,12 @@ All examples below reflect my real phrasing with private project details, creden
 Agents slide toward over-engineering, cautious delays, and proxy reporting. Short blunt triggers (`Listen.`, `Wait,`, `NO WAIT!`, ALL-CAPS) signal an immediate stop and re-ground (`AGENTS.md` codifies this explicitly):
 
 - `"Listen. Do not address or act upon nitpicks from reviewers, only serious bugs, breakages, or redundancies."`
+- `"Triage review findings by product vision and clean design, not generic checklists. Fix real bugs and design flaws, drop noise."`
 - `"Wait, why are things being done in rounds instead of the waterfall model?"`
 - `"Stop celebrating rebases and tests passing. These are too small as wins. I want every bug fixed and the ledger shrinking."`
+- `"Stopgaps? Everything should be built properly and cleanly, no hacky stuff anywhere."`
 - `"What are these guards? Have I not told you several times: no unnecessary guards?"`
+- `"Do not wait on my typed confirmations unnecessarily once I have already decided."`
 - `"Why are you asking me these simple things?"`
 - `"Why did you stop? What are you waiting for? Keep working."`
 
@@ -54,7 +57,8 @@ When an agent proposes a guard, a fallback, a retry, a cap, or a one-site patch,
 - `"Why do we have hardcoded caps when the hardware or compiler already knows the real limit? Derive it from actual resources."`
 - `"Why do we keep adding defensive guards and checks that do nothing and make things slower? Eliminate all useless harmful guards from the codebase."`
 - `"Do not fix just the symptom site. Everything has to be found and fixed at the root, and sweep all sibling functions for the same bug."`
-- `"Does the underlying library or compiler already handle this? If so, do not reinvent it."`
+- `"Does the underlying library or compiler already handle this? Use the SDK properly through its designed middleware and extension points instead of building shims underneath it."`
+- `"Never use reviewer, scout, or debugger lanes for UI/UX work; they degrade visuals. Keep UI on an expert Opus lane and show me one live clickable whole-site mockup with real product examples, not toy demos."`
 - `"What do reference frameworks like PyTorch, JAX, or MaxText do here? We should never pay a precision or performance tax in default mode that references do not pay."`
 
 ## 5. Protect lane flow and stop Main from micromanaging

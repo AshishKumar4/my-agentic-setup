@@ -1,8 +1,6 @@
 # Multi-agent orchestration
 
-This playbook documents the persistent multi-lane architecture I evolved while building Dew (a 480k-LOC public JAX/Flax ML library with custom GPU/TPU kernel templates, an e-graph algebra engine, a JAX/XLA fork, and a formally verified Rust compiler core) and running high-throughput engineering sessions inside OMP.
-
-Between 2026-10-16 and 2026-12-16, this model shipped 46,683 commits on Dew's `main` branch and 28,130 commits on its ops repository, reaching a sustained peak of 30 composed trains and 119 landed heads per day.
+This playbook documents the persistent multi-lane architecture I evolved across two multi-month production builds inside OMP: a full-stack web, edge, and CLI agent platform (12,693 commits across Aug to Nov 2026) and Dew, a 480k-LOC public JAX/Flax ML library with custom GPU/TPU kernels, an e-graph algebra engine, and a formally verified Rust compiler core (46,683 commits on `main` and 28,130 ops commits across Oct 16 to Dec 16, peaking at 30 composed trains and 119 landed heads per day).
 
 ## 1. Scale the topology to the problem
 
@@ -11,8 +9,9 @@ Do not default to spawning lanes on every project. Delegation carries real coord
 | Workload shape | Topology | Why |
 |---|---|---|
 | Single repo, tight feedback loop, or harness/fork debugging | **0 expert lanes** (Main codes directly; optional 1 `reviewer` at the end) | Briefing an expert and waiting while Main sits idle is pure waste. |
-| Research or experiment-heavy single codebase | **0 to 1 expert lane** + persistent `reviewer` lanes (cap 4 to 5) | Keeps experimental state in one head; prevents contradictory branches and duplicated pipelines. |
-| Large modular systems library with clear subsystem seams | **Up to 8 to 10 persistent domain lanes** + persistent cross-model reviewers + 1 read-only consult lane | Independent subsystems (kernels, algebra, models, training, platform, compiler core) advance in parallel without stepping on each other. |
+| Single-codebase experimental or iterative work | **0 to 1 expert lane** + persistent `reviewer` lanes (cap 4 to 5) | Keeps iterative state in one head; prevents contradictory branches and duplicated pipelines. |
+| Full-stack web, edge, and CLI product apps | **2 to 4 persistent domain lanes** (e.g., core, backends, UI, infra) + Main doing small fixes and chores directly | Keeps coupled product flows cohesive while parallelizing major roadmap batches; Main resolves conflicts and daily fixes without spawning extra lanes. |
+| Large modular systems library with clear subsystem seams | **Up to 8 to 10 persistent domain lanes** + persistent cross-model reviewers + 1 read-only consult lane | Independent subsystems (kernels, algebra, models, platform, compiler core) advance in parallel while Main focuses almost purely on orchestration. |
 
 Two hard rules apply at every scale:
 
@@ -21,16 +20,17 @@ Two hard rules apply at every scale:
 
 ## 2. Main owns orchestration, architecture, and the rulebook
 
-In the multi-lane setup, Main writes almost no product code. In a 10-day sample of Dew's live session (Dec 6 to Dec 16), Main made 6,504 `write` calls directly to `agent://<Name>` URIs to coordinate lanes and reviewers, compared to only 43 writes to ops files.
+Main's hands-on share scales inversely with lane count. On a 2-to-4-lane product app, Main handles small fixes, merge conflicts, deploys, and daily chores directly while lanes own big vertical roadmap themes. On an 8-to-10-lane systems library, Main writes almost no product code: in a 10-day sample of Dew's live session (Dec 6 to Dec 16), Main made 6,504 `write` calls directly to `agent://<Name>` URIs to coordinate lanes and reviewers, compared to only 43 writes to ops files.
 
-Main's job breaks down into six responsibilities:
+Main's job breaks down into seven responsibilities:
 
-1. **Maintain the single operating rulebook (`BIBLE.md`) and ownership table (`PLAN.md`).** The newest owner decision wins, replaces the superseded rule in the same commit, and cites its date. Never let rules drift across scattered notes or chat summaries.
+1. **Maintain the single operating rulebook (`BIBLE.md`), `Settled facts`, and ownership table (`PLAN.md`).** The newest owner decision wins, replaces the superseded rule in the same commit, and cites its date. A line counts as an owner decision only when backed by the owner's own words or `ask` pick with a timestamp; an agent's paraphrase or summary is never an owner rule. Keep a dated `## Settled facts` section at the top of `BIBLE.md` for measured platform constraints so agents stop rediscovering the same constraint across compactions.
 2. **Assign whole domains, not single tickets.** Every file and shared module in `PLAN.md` has exactly one writer. Cross-lane edits go through the file owner.
 3. **Settle cross-seam designs in one round trip.** Lanes design fixes from evidence; Main does not dictate low-level implementation. For a public API or cross-seam change, the lane sends a short plain-text plan to Main, settles it in one reply, and codes. No separate design docs or pre-code review boards.
 4. **Integrate and run the land queue.** Lanes submit ready SHAs; Main composes trains, runs async train reviews, enforces causal red attribution, and lands verified batches.
-5. **Measure wait share and eliminate bottlenecks.** Every three hours, Main measures what fraction of time each lane spent waiting. Anything above 20% triggers an immediate check of blockers and next buildable themes.
+5. **Verify spawn liveness and measure wait share.** Confirm every newly spawned subagent issues a real tool call on a funded model within minutes so quota-exhausted agents never sit silent. Every three hours, Main measures what fraction of time each lane spent waiting; anything above 20% triggers an immediate check of blockers and next buildable themes.
 6. **Re-ground from primary sources after compaction.** Compaction summaries lose nuances and hard constraints. After every compaction or restart, Main rereads `BIBLE.md`, `PLAN.md`, the live queue, the ledger, and the last 3 to 7 days of raw user messages verbatim before issuing orders.
+7. **Triage review findings by product vision and design elegance.** Validate every reviewer claim against the code; fix real bugs, broken contracts, and design flaws, and drop generic checklist noise.
 
 ## 3. Domain ownership and `PLAN.md`
 
@@ -38,7 +38,7 @@ Parallel writers collide unless file ownership is explicit and machine-checkable
 
 Key ownership rules that prevented merge wars:
 
-- **One locked worktree per lane** (`worktrees/lane-<Name>`), on one long-lived lane branch (`lane/<domain>`). Never touch the primary checkout or another lane's worktree. Never use `git stash`.
+- **One reused home worktree per lane** (`wt/<LaneName>`), on one long-lived lane branch (`lane/<domain>`), rather than creating fresh multi-gigabyte worktrees per fix. Never touch the primary checkout or another lane's worktree. Never use `git stash`. Before removing any obsolete worktree, run `git status --ignored` and archive gitignored deploy reports or evidence first.
 - **One writer per shared module.** Shared utilities, precision policies, device facts, and base schemas each belong to one lane. Consumers build on a pinned producer SHA without waiting for main, and their dependent head rides its producer's train.
 - **Automated owner lookup.** Queue tooling derives the owning lane from edited file paths automatically, and records a `merged_lanes` alias table whenever lanes merge so queued heads transfer cleanly.
 - **Pre-build duplication check.** Before building a new helper or capability, every lane runs an in-flight overlap check (`inflight.py check` / `inflight.py symbols`) against both `main` and active lane branches so two lanes never invent parallel implementations of the same concept.
@@ -64,15 +64,15 @@ The only exceptions that bypass a theme and land solo immediately are P0 product
 
 ## 5. Cooperative multitasking and wait-share control
 
-During late October, audit telemetry showed expert lanes spending **62% to 96% of wall time waiting** on reviews, CI runs, GPU jobs, or Main's replies. Every 20-to-47-minute pause also evicted prompt caches, multiplying token cost while producing zero code.
+During late October and early November, audits across both major builds revealed the same bottleneck: expert lanes spent **62% to 96% of wall time waiting** on reviews, CI runs, GPU jobs, or Main's replies (on the full-stack build, a Nov 5 audit measured **79% of wall time in `wait`**, alongside a **63.7 heads/day** peak with parallel lanes versus **5.25 heads/day** with Main alone). Every 20-to-90-minute pause also evicted prompt caches, multiplying token cost while producing zero code.
 
-We traced the habit to two root causes: agents naturally end their turn after reporting a result, and shells using `setsid`/`nohup`/`disown` detached jobs so OMP's reactive `wait` never woke the agent.
+We traced the habit to two root causes: agents naturally end their turn after reporting a result, and shells using `setsid`/`nohup`/`disown` detached jobs so OMP's reactive `wait` never woke the agent (losing 61 to 95 minutes past finished CI runs).
 
 Four mechanisms fixed it:
 
 1. **Persistent `BACKLOG.md` per lane.** Each lane maintains an ordered local `BACKLOG.md` (in-flight SHAs, active theme, next queued themes, one line per item). It rereads `BACKLOG.md` after every compaction.
 2. **Never wait while buildable work exists.** Launching a review, test job, or GPU run happens asynchronously in the background. The lane immediately switches to the next theme on its branch and handles results when completion notifications arrive. It calls `wait` only when every remaining backlog item has a named blocker.
-3. **Ban detached shell commands mechanically.** The pre-tool hook [omp/hooks/pre/ban-detachers.ts](../omp/hooks/pre/ban-detachers.ts) blocks `setsid`, `nohup`, and `disown` in `bash` calls, forcing background commands through the harness's managed background task runner so completions always wake `wait`.
+3. **Ban detached shell commands mechanically and use `systemd-run --wait` for durable jobs.** The pre-tool hook [omp/hooks/pre/ban-detachers.ts](../omp/hooks/pre/ban-detachers.ts) blocks `setsid`, `nohup`, and `disown` in `bash` calls, forcing background commands through the harness's managed background task runner so completions always wake `wait`. When a long job must also survive session restarts, wrap it in `systemd-run --user --wait --collect` inside a memory-capped slice so it outlives restarts while still waking the agent cleanly on exit.
 4. **Stop interrupting lanes from Main.** One of the highest-impact corrections from my raw messages: *"avoid frequently messaging and interrupting your lanes. Just give them their big themes to work in waterfall model and let them work."* Main batches non-urgent findings into a lane's backlog instead of preempting active work. Only P0s, red-main fixes, and blocking owner decisions interrupt an active lane.
 
 ## 6. Actor messaging over `agent://` URIs

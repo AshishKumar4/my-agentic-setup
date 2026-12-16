@@ -7,7 +7,7 @@ Measured directly from local OMP JSONL transcripts, subagent session trees, and 
 | Workspace | Active days | Human messages | `ask` answers | Compactions | Main assistant turns | Unique subagent transcripts |
 |---|---:|---:|---:|---:|---:|---:|
 | Multi-lane systems library (Dew) | 62 | 3,271 | 439 | 71 | 83,086 | 9,143 |
-| Research & training workflows | 57 | 2,193 | 243 | 82 | 40,400 | 682 |
+| Single-lane experimental project | 57 | 2,193 | 243 | 82 | 40,400 | 682 |
 | OMP fork, host ops & tooling | 33 | 294 | 57 | 7 | 7,006 | *(0-lane direct mode)* |
 | **Total** | **62** | **5,758** | **739** | **160** | **130,492** | **9,825** |
 
@@ -24,14 +24,14 @@ Putting standing rules into [AGENTS.md](../AGENTS.md) and each project's `BIBLE.
 | Workspace | Median | p75 | p90 | Mean | Max (pasted evidence packet) |
 |---|---:|---:|---:|---:|---:|
 | Multi-lane systems library (Dew) | 139 chars | 320 chars | 655 chars | 287.6 chars | 11,180 chars |
-| Research & training workflows | 99 chars | 236 chars | 508 chars | 218.0 chars | 12,090 chars |
+| Single-lane experimental project | 99 chars | 236 chars | 508 chars | 218.0 chars | 12,090 chars |
 | OMP fork, host ops & tooling | 73 chars | 142 chars | 238 chars | 127.3 chars | 1,965 chars |
 
 The long right tail (max 11K to 12K chars) comes almost entirely from pasting raw profiler tables, cross-session bug reports, and stack traces verbatim rather than writing long prose instructions.
 
 ## 3. Main orchestrator model distribution (130,492 turns)
 
-| Model | Main turns (Dew) | Main turns (Research) | Main turns (OMP/Ops) | Total |
+| Model | Main turns (Dew) | Main turns (Single-lane) | Main turns (OMP/Ops) | Total |
 |---|---:|---:|---:|---:|
 | `anthropic/claude-opus-5-5` | 37,274 | 21,860 | 5,676 | 64,810 |
 | `antigravity-cli/gemini-4-neon` | 34,136 | 9,638 | 1 | 43,775 |
@@ -48,7 +48,7 @@ Note the progression over time: Claude Opus 5.5 carried the early October/Novemb
 
 Cross-family review dominates subagent spawn volume:
 
-| Model | Dew subagents | Research subagents | Primary role |
+| Model | Dew subagents | Single-lane subagents | Primary role |
 |---|---:|---:|---|
 | `openai-codex/gpt-6.1-sol` | 4,712 | 205 | Early independent reviewer and debugger (retired in Dec) |
 | `openai-codex/gpt-6.2-sol` | 1,261 | 264 | Current primary independent reviewer, train reviewer, debugger, and consult |
@@ -73,7 +73,7 @@ Cross-family review dominates subagent spawn volume:
 
 In Dew's multi-lane Main session (Oct 16 to Dec 16), the top tools reflect pure orchestration rather than direct file editing:
 
-| Tool | Invocations (Dew Main) | Invocations (Research Main) | Invocations (OMP/Ops Main) |
+| Tool | Invocations (Dew Main) | Invocations (Single-lane Main) | Invocations (OMP/Ops Main) |
 |---|---:|---:|---:|
 | `write` | 34,212 | 3,599 | 128 |
 | `bash` | 28,786 | 31,914 | 4,003 |
@@ -103,3 +103,11 @@ In the 10-day Dec 6 to Dec 16 window of Dew's live session (explicit `subagent_t
 | `seance` | 1 | Historical transcript lookup |
 
 Reviews and read-only research (`reviewer` + `scout`) outnumber `expert` dev-lane spawns by more than 5 to 1 because persistent dev lanes stay alive for days while reviewers and scouts cycle across themes, trains, and audits.
+
+## 7. Earlier multi-month full-stack product build (Aug 15 to Nov 25)
+
+Before shifting primary bandwidth to Dew, the same personal workstation ran a 3-month full-stack web, edge, and CLI agent platform build (2-to-4-lane operating point, Opus 5.5 Main before `agy` sync landed):
+
+- **Volume:** 12,693 commits, ~2,470 unique human prompts across the two main arcs (Aug 15 to Sep 6 and Sep 16 to Nov 25), ~75,400 main assistant turns, and **4,413 subagent transcripts**.
+- **Measured throughput (Nov 5 audit):** **63.7 landed heads/day** with parallel lanes versus **5.25 heads/day** with Main working alone; median train turnaround 7 to 8 minutes.
+- **Measured wait overhead:** lanes spent **79% of wall time in `wait`** before switching durable jobs to `systemd-run --user --wait --collect` (including 6.9 hours lost to finished background jobs failing to wake waiting lanes by 61 to 116 minutes).

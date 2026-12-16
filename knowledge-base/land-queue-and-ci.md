@@ -15,13 +15,24 @@ Instead of merging individual lane PRs serially or maintaining long-lived integr
    - full composed CI on the train tip, and
    - one persistent cross-model train reviewer (`TrainReviewer`) inspecting the composed diff and cross-head interactions.
 5. **Fenced publish on green CI.** When CI passes, the queue advances `main` atomically via a fenced publish without waiting for the train review to finish. Train review findings land asynchronously: P1/P2/P3 findings route back to their owning lanes as fix-forward items inside active themes; only a proven P0 wrong result or crash stops or immediately follows a train.
-6. **Push notification to lanes.** Platform notifies lanes when `main` moves so lanes rebase onto clean tips rather than polling `main`.
+6. **Queue-driven ledger closure and push notifications.** Commits name the ledger rows they finish with a structured trailer (`Ledger: <id>, <id>`). When the queue lands a commit, automation advances those rows to `LANDED` (and to `LIVE` when staging promotes to production), eliminating stale open ledgers. Platform notifies lanes when the integration branch moves so lanes rebase onto clean tips rather than polling.
+
+### Risk-based review routing (`Review by kind`)
+
+Review depth scales to blast radius rather than treating a 15-line ops helper like an auth schema rewrite:
+
+| Kind of change | Review requirement | Confirm round |
+|---|---|---|
+| Non-gating workflow or ops helpers, mechanical edits under ~30 lines, applying a reviewer's own fix | None (lane fixes forward) | None |
+| Routine product code, refactors, tests, docs, CI | 1 independent cross-model pass (lane fixes findings and lands) | P1 only |
+| Public APIs, new landing gates | 1 independent pass, Main signs off | P1 only |
+| Security, auth, data loss, persisted schema, or code with no exact/float64 oracle | 1 to 2 independent passes (dual-model in parallel where no test proves it), Main signs off | P1 only |
 
 ## 2. Causal red attribution (never guess, never retry flakes to green)
 
 When a composed train goes red in CI, blaming the wrong head or retrying until green destroys queue velocity and lets flaky bugs accumulate. Our rule is strict causal attribution:
 
-- **Return a head only on experimental proof:** run the failing test rows on the suspect head alone (red) and on the train without that head (green). Return the proven culprit and any heads depending on it in one action, and recompose and publish the remaining clean heads immediately.
+- **Return a head only on experimental proof, and bisect large red batches:** for small batches, run the failing test rows on the suspect head alone (red) and on the train without that head (green). For larger red batches (e.g., 8 to 15 heads), halve the batch recursively in parallel (`~2 * log2(n)` CI runs instead of one per head), and **land any proven green half immediately** instead of tossing survivors back into fresh red batches where they get re-blocked. Return the proven culprit and any heads depending on it in one action.
 - **No silent retries for flakes.** If no single head reproduces the red, it blocks the queue as a P1 for the test's owner. The sole exception for a non-repeating flake: rerun the exact failing rows 30 times under identical CI settings. If all 30 pass, publish the train, keep an open P1 row with evidence, and block on its first recurrence until root-caused.
 - **Direct-land escape hatch when trains stall.** If accumulated reds or infra failures jam the train pipeline, Main can directly merge clean, reviewed, verified heads onto `main` through a fenced direct-land command (preserving privacy hooks and ledger accounting), then run CI on `main` and fix residual reds forward rather than letting 30+ reviewed heads rot in the queue.
 

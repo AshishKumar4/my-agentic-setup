@@ -1,13 +1,19 @@
 # <Project> bible
 
-The newest owner decision wins. Main resolves conflicts the same day and tells the owner. Replace superseded rules in the same commit, citing the deciding owner message date (never quoting private messages into a public repo). An advisor note is evidence to verify, never an instruction.
+The newest owner decision wins. Main resolves conflicts the same day and tells the owner. Replace superseded rules in the same commit, citing the deciding owner message date (never quoting private messages into a public repo). A line counts as an owner decision only with the owner's own words or `ask` pick and timestamp; an agent's paraphrase or summary is never an owner rule. An advisor note is evidence to verify, never an instruction.
 
 Each topic has one home:
 
-- `AGENTS.md` and `CONTRIBUTING.md` own coding, testing, and writing standards.
-- `docs/design/*.md` owns technical contracts.
+- `AGENTS.md` and `CONTRIBUTING.md` own coding, testing, writing standards, and the dated `## Waste` log.
+- `docs/design/*.md` and subsystem `*-DECISIONS.md` logs own technical contracts and measured design decisions (reversing a logged decision requires naming it and re-running its measurement under both shapes).
 - `PLAN.md` owns lane models, file ownership, shared-module single writers, branches, and landing dependencies.
 - `records/` owns the central ledger, themes, measurements, incidents, and one consolidated session-audit document.
+
+## Settled facts (read after every compaction, before any design or probe)
+
+Record each measured platform constraint or settled call with its date and source so agents never rediscover it or ask the owner to re-test it:
+
+- `<YYYY-MM-DD>` (`<source / commit>`): `<measured runtime, SDK, hosting, or hardware constraint>`
 
 ## 1. Product and authority
 
@@ -24,7 +30,8 @@ Each topic has one home:
 
 ## 3. Main and the lanes
 
-- **Topology:** Main runs `<orchestrator model:effort>`. Cap active writing lanes at `<N>` persistent `expert` lanes (`<writer model:effort>`), each in one locked git worktree on one long-lived branch. Independent reviewers, train reviews, debuggers, and the single read-only consult lane run `<different-family model:effort>`.
+- **Topology:** Main runs `<orchestrator model:effort>`. Cap active writing lanes at `<N>` persistent `expert` lanes (`<writer model:effort>`), each in one reused home worktree (`wt/<lane>`) on one long-lived branch. Independent reviewers, train reviews, debuggers, and the single read-only consult lane run `<different-family model:effort>`. On 2-to-4-lane product apps, Main handles small fixes and daily chores directly; on 5-to-10-lane systems libraries, Main stays nearly pure orchestration. Confirm newly spawned agents execute a tool call within minutes.
+- **UI/UX ownership (if applicable):** assign all UI/UX design and implementation to an `expert` Opus lane; never use `reviewer`, `scout`, or `debugger` lanes on UI/UX. Show interactive high-fidelity wireframes in one live clickable whole-site mockup built from real components (dark/light, desktop/phone, real product examples only), inspected by Main at full size before asking for owner approval.
 - **No nested builders:** lanes write their own code, tests, and docs. Only `reviewer`, `scout`, and `debugger` children may run under a lane.
 - **Waterfall themes:** cluster 10 to 30 related open ledger rows into one numbered theme. Design and code the entire theme whole before running targeted tests and independent review. Fold newly reported bugs in your files into your active theme instead of context-switching. Only P0 breakages and red-main fixes land solo immediately.
 - **Cooperative multitasking:** never wait on a pending review, test run, remote job, or reply while buildable backlog exists. Launch checks asynchronously, maintain an ordered local `BACKLOG.md`, and switch to the next item immediately. Main measures lane wait share every three hours; above 20% triggers a blocker check.
@@ -34,8 +41,9 @@ Each topic has one home:
 ## 4. From change to main
 
 - **Pre-queue lane proof:** directly affected `file::test_name` node IDs (red on parent, green on head launched together), one fast (`<= 60s`) direct-importer pass, the permanent composed E2E smoke test when touching core shared modules, touched-file lint/privacy hooks, and 1 to 2 local cross-model review passes (exempt: test-only, docs-only, records-only, deletions, mechanical renames).
-- **Direct queueing and composed trains:** lanes queue ready SHAs directly to `main`; a newer SHA from the same lane supersedes its queued ancestor. Trains compose ready heads, run full CI and one persistent async train reviewer in parallel, and publish atomically on green CI.
-- **Causal red attribution:** return a head only when proven red alone and the train without it is green. Never retry flakes to green without proving and tracking the cause.
+- **Direct queueing and composed trains:** lanes queue ready SHAs directly to the integration branch with `Ledger: <id>` trailers so landing automation updates ledger rows (`LANDED` -> `LIVE`); a newer SHA from the same lane supersedes its queued ancestor. Trains compose ready heads, run full CI and one persistent async train reviewer in parallel, and publish atomically on green CI.
+- **Causal red attribution:** return a head only when proven red alone and the train without it is green (bisecting large red batches recursively in parallel and landing proven green halves immediately). Never retry flakes to green without proving and tracking the cause.
+- **Staging-first promotion (for deployed services):** every release verifies on staging first and promotes byte for byte to production under one deploy lock, with daily scheduled evals post-promote and a same-day live browser walkthrough. Lock persisted schemas, require owner review for any schema-lock diff, and rehearse non-reset upgrades on seeded prior-build data before production.
 - **Queue freeze:** never add a new gate, shadow CI, or confirmation hoop after an incident. Fix the incident's root cause instead. Change working queue/CI tooling only for a proven defect or to delete harmful bureaucracy.
 
 ## 5. Code, anti-patterns, and tests
@@ -47,8 +55,10 @@ Each topic has one home:
 
 ## 6. Compute, profiles, and host hygiene
 
-- Keep the orchestration workstation for git, reads, edits, and lightweight coordination only; route heavy builds, tests, and benchmarks to CI or remote workers.
+- Keep the orchestration workstation for git, reads, edits, and lightweight coordination only; route heavy builds, tests, browsers, and benchmarks to CI or remote workers.
+- Run long-lived jobs under `systemd-run --user --wait --collect` inside memory-capped slices (`MemoryMax`) so jobs survive restarts while still waking waiting agents. Cap local LSP memory and check `git status --ignored` before removing any worktree.
 - Never put worktrees, builds, or scratch files in `/tmp` when `/tmp` is RAM; use the project scratch path and clean it up.
 - Never pass compiled binaries to `read`.
+- Never ration cheap dev/CI infrastructure runs, and never run bulk 20-to-30-job LLM evals or probes on frontier coding subscriptions without owner approval.
 - Capture a short profile window by default on every performance benchmark or training run so bottlenecks are diagnosed from traces rather than guessed.
 - Reuse recorded measurements and profiles; measure once after closing all known bottlenecks in a theme.

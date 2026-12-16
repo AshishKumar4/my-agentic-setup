@@ -8,7 +8,7 @@ All files here are sanitized for public sharing. Credentials, internal hostnames
 
 New here and want to adopt how I build with agents? Start with [START-HERE.md](START-HERE.md).
 
-The files at the repository root document my personal Linux workstation setup (grounded in 62 days of raw OMP transcripts from 2026-10-16 to 2026-12-16: 5,758 human prompts, 739 `ask` answers, 9,825 subagent transcripts, 46,683 commits on Dew `main`, and multiple formal session and bug audits).
+The files at the repository root document my personal Linux workstation setup across both full-stack web/edge/CLI product builds and large modular systems libraries (grounded in 62 days of raw OMP transcripts from 2026-10-16 to 2026-12-16: 5,758 human prompts, 739 `ask` answers, 9,825 subagent transcripts, and 46,683 commits on Dew `main`, plus a preceding 3-month full-stack build with 12,693 commits, ~2,470 prompts, and 4,413 subagents).
 
 | Path | What it holds |
 |---|---|
@@ -24,13 +24,14 @@ The files at the repository root document my personal Linux workstation setup (g
 | [omp/hooks/pre/ban-detachers.ts](omp/hooks/pre/ban-detachers.ts) | Pre-tool hook blocking `setsid`, `nohup`, and `disown` so background jobs always wake `wait` |
 | [omp/extensions/dump-payload.ts](omp/extensions/dump-payload.ts) | Opt-in wire-payload dumper for verifying prompt-cache breakpoints |
 | [templates/README.md](templates/README.md) | 7 copy-pasteable templates (`BIBLE.md`, `PLAN.md`, waterfall briefs, composed reviews, twice-daily audits, handovers, session audits) |
-| [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md) | Persistent domain lanes, waterfall themes, cooperative multitasking, `agent://` actor messaging, and live advisor watchdogs |
-| [knowledge-base/land-queue-and-ci.md](knowledge-base/land-queue-and-ci.md) | Composed train CI (peaking at 30 trains and 119 heads/day), causal red attribution, two-tier testing, and cache hygiene |
+| [knowledge-base/multi-agent-orchestration.md](knowledge-base/multi-agent-orchestration.md) | Persistent domain lanes (0, 2 to 4, and 8 to 10 lanes), waterfall themes, cooperative multitasking, `agent://` actor messaging, and live advisor watchdogs |
+| [knowledge-base/land-queue-and-ci.md](knowledge-base/land-queue-and-ci.md) | Composed train CI (peaking at 30 trains and 119 heads/day), binary batch splitting, risk-based review routing, ledger trailers, and cache hygiene |
+| [knowledge-base/full-stack-ui-and-delivery.md](knowledge-base/full-stack-ui-and-delivery.md) | UI/UX craft with coding agents, staging-first continuous delivery, schema governance, and Linux/systemd workstation hygiene |
 | [knowledge-base/llm-model-benchmarks-and-routing.md](knowledge-base/llm-model-benchmarks-and-routing.md) | 2-month empirical findings across Opus 5.5, Gemini 4 Neon, GPT-6.2/6.3 Astra, GPT-6.1/6.2 Sol, Fable 5.2, Sonnet 5.5, Terra 6.1, and SWE-2 |
 | [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md) | Real prompting style, blunt steering, raw evidence packets, anti-bureaucracy pushback, and compaction recovery |
 | [knowledge-base/meta-audits-and-failure-modes.md](knowledge-base/meta-audits-and-failure-modes.md) | The 95% escape-bug audit, 568-verdict reviewer spend breakdown, 32-P0 brittleness audit, 85% layered-review proof, and Main's 12 failure modes |
-| [knowledge-base/engineering-philosophy.md](knowledge-base/engineering-philosophy.md) | Derive over declare, zero brittleness, fast by default, deep modules, behavioral E2E testing, and formal verification |
-| [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md) | Measured 62-day personal workstation telemetry |
+| [knowledge-base/engineering-philosophy.md](knowledge-base/engineering-philosophy.md) | Derive over declare, zero brittleness, fast by default, deep modules, behavioral E2E testing, formal verification, and `Waste`/`Decision` logs |
+| [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md) | Measured personal workstation telemetry across full-stack and systems builds |
 
 ## Work-machine setup (`work-setup/`)
 
