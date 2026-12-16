@@ -1,29 +1,38 @@
 # Work setup
 
-This folder captures my daily agentic development setup from my work machine (snapshot taken 2026-12-16). I run [oh-my-pi](https://github.com/can1357/oh-my-pi) (OMP) as the primary coding harness, paired with multi-model subagent lanes, git worktrees, and a small set of review and writing skills.
+This folder is the complete handbook and archive of my daily coding-agent setup from my work machine (snapshot taken 2026-12-16, grounded in 1,406 prompts and 1,274 OMP session transcripts from 2026-08-19 to 2026-12-16).
+
+New here and want to adopt this workflow? Begin with [START-HERE.md](START-HERE.md).
 
 ## Directory map
 
 | Path | What it holds |
 |---|---|
+| [START-HERE.md](START-HERE.md) | 15-minute teammate onboarding guide (install, wire rules, map roles, first 5 habits) |
 | [AGENTS.md](AGENTS.md) | Sanitized global rules loaded into every OMP session |
-| [omp/README.md](omp/README.md) | OMP installation, version pinning, config rationale, and recovery habits |
+| [omp/README.md](omp/README.md) | OMP setup, version pinning, model role rationale, compaction tuning, and recovery |
 | [omp/config.yml](omp/config.yml) | Sanitized model roles, compaction order, fallback settings, and reviewer overrides |
 | [omp/models.yml](omp/models.yml) | Sanitized context-window override pattern backed by dated measurements |
 | [omp/agents/expert.md](omp/agents/expert.md) | Custom `expert` dev-lane subagent definition |
-| [skills/README.md](skills/README.md) | Skill catalog, upstream provenance, measured load counts, and local-skill patterns |
-| [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md) | Recurring prompting patterns distilled from recent OMP sessions |
-| [knowledge-base/multi-agent-architecture.md](knowledge-base/multi-agent-architecture.md) | Lane topology, worktree integration flow, and risk-scaled review gates |
-| [knowledge-base/writing-and-pr-standards.md](knowledge-base/writing-and-pr-standards.md) | Prose style, diagram preferences, PR structure, and decision logs |
-| [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md) | Measured OMP usage across 2026-10-15 to 2026-12-16 |
+| [templates/README.md](templates/README.md) | 7 copy-pasteable templates (lane briefs, fix briefs, reviews, gates, PRs, decision logs, recovery) |
+| [skills/README.md](skills/README.md) | Catalog of 9 archived public skills + links to my 6 authored workflow skills |
+| [knowledge-base/end-to-end-build-playbook.md](knowledge-base/end-to-end-build-playbook.md) | How a task runs from spec or bug report to merged PR (worktrees, stacked PRs, AFK runs) |
+| [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md) | Authentic prompting patterns, pushback phrasing, and steering habits |
+| [knowledge-base/multi-agent-architecture.md](knowledge-base/multi-agent-architecture.md) | Main + `expert`/`scout`/`reviewer`/`security-reviewer` lane topology and git integration flow |
+| [knowledge-base/evals-and-benchmarking.md](knowledge-base/evals-and-benchmarking.md) | Behavioral trajectory evals, real-deployment measurement, and model benchmarking |
+| [knowledge-base/debugging-and-root-cause.md](knowledge-base/debugging-and-root-cause.md) | Two-root-causes rule, "$1000 bet" self-challenge, and evidence-first debugging |
+| [knowledge-base/ui-and-visual-craft.md](knowledge-base/ui-and-visual-craft.md) | Clickable real-component prototypes, full-size dark/light/phone inspection, HTML/SVG over Mermaid |
+| [knowledge-base/writing-and-pr-standards.md](knowledge-base/writing-and-pr-standards.md) | ASD-STE100 + Zinsser + anti-slop prose, PR structure, commit messages, decision logs |
+| [knowledge-base/mining-skills-and-rubrics.md](knowledge-base/mining-skills-and-rubrics.md) | How I turn git history, staff-reviewer feedback, and prompt transcripts into skills and rules |
+| [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md) | Measured 4-month OMP usage across 1,406 prompts and 1,274 transcripts |
 
 ## Core principles behind this setup
 
-1. Keep global rules explicit so prompts can stay short. Across 557 prompts from 2026-10-15 to 2026-12-16, my median prompt length was 85 characters because the baseline engineering bar lives in [AGENTS.md](AGENTS.md).
-2. Separate builders from reviewers across model families. I write code with Anthropic or Google frontier models and run adversarial plan and diff reviews on OpenAI reasoning models.
-3. Isolate parallel writers with git worktrees. Main orchestrates, plans, reviews, and merges; `expert` lanes own complete vertical slices in their own worktrees.
-4. Demand direct evidence. Claims about bugs, performance, context limits, or fixes require real logs, code traces, live browser inspection, or measurements on the real runtime.
-5. Keep diffs small and boring. Extend existing abstractions, delete dead or duplicated paths, and avoid unrequested backend or kernel changes.
+1. Put standing standards in [AGENTS.md](AGENTS.md) so prompts stay short. Across 1,406 prompts over 4 months, my median prompt length was 96 characters.
+2. Separate builders from reviewers across model families. I build with Anthropic or Google frontier models and run independent adversarial plan and diff reviews on OpenAI reasoning models (34.9% of all 1,469 subagent spawns were `reviewer` lanes).
+3. Isolate parallel writers with git worktrees. Main orchestrates, plans, reviews, and merges; capped `expert` lanes own whole vertical slices in dedicated sibling worktrees.
+4. Measure on the real runtime, never from guesses or mocks. Every root cause, optimization, eval claim, and context-window override requires direct evidence and survives the "$1000 bet" check.
+5. Keep diffs small, whole, and boring. Build complete single PRs instead of phased MVPs, keep backend/kernel diffs minimal, delete duplicated paths, and compound lessons back into skills and rules.
 
 ## Companion library
 

@@ -1,112 +1,106 @@
 # Prompting playbook
 
-This guide distills the recurring prompting patterns from 557 prompts across 37+ OMP sessions on my work machine between 2026-10-15 and 2026-12-16.
+This playbook distills how I actually prompt coding agents, grounded in 1,406 prompts across 65 sessions from 2026-08-19 to 2026-12-16 (median length: 96 characters; p75: 208 characters).
 
-I keep prompts short and direct (median length: 85 characters; p75: 187 characters) because [AGENTS.md](../AGENTS.md) already carries my baseline engineering, testing, review, and writing standards. Prompts steer direction, challenge assumptions, supply external context, and enforce scope.
+Because [AGENTS.md](../AGENTS.md) holds the baseline engineering, testing, review, and writing bar, my prompts stay short, blunt, and conversational. I use them to set direction, challenge bloat, demand measurements, paste raw external evidence, and push work across the finish line.
 
-## 1. Separate investigation from implementation
+All examples below preserve my real phrasing and cadence with private repo names, internal URLs, and teammate names removed.
 
-For ambiguous, risky, or large tasks, I open with a read-only research or planning pass before allowing edits.
+## 1. Open by grounding in reality, not assumptions
 
-Typical moves:
+When starting a new track or returning to a project, I ask the agent to read the live codebase and prior art before proposing anything:
 
-- Point the agent at a concrete artifact first: a spec file, an existing PR, a screenshot, a failing URL, or a competing open-source implementation.
-- Ask how the current codebase solves the problem today, then ask for one concrete plan.
-- Once I approve the plan, give an explicit green light to run end to end without stopping early ("looks good, go ahead and implement everything; do not stop until tests and review pass").
-- When going AFK, state it so the agent finishes implementation, verification, and PR preparation instead of pausing for intermediate check-ins.
+- `"Pull latest main and tell me where things stand today and what shipped in the last 3 to 4 weeks."`
+- `"Here is a request from our PM (<path-to-spec.html>). Understand what he actually wants and give me a plan."`
+- `"Clone oh-my-pi, Codex, and Hermes locally and compare how each solves this exact problem before proposing our design."`
+- `"How does this compare to the other idea? Give me pros, cons, and a one-line verdict with a ranking."`
 
-## 2. Reject multi-phase splits and scope creep
+## 2. Re-ground fast when an agent drifts
 
-Agents default to splitting features into "Phase 1 / MVP / follow-up PRs" or building generic frameworks for hypothetical callers. I push back right away.
+When an agent overcomplicates a design, splits work into phases, or starts patching symptoms, I interrupt immediately with blunt steering (`Listen.`, `Wait,`, `No`):
 
-Recurring prompts:
+- `"I do not want multiple PRs. I want a single clean PR."`
+- `"You are overcomplicating this. Give me the exact thing I asked for."`
+- `"Are these backend or kernel changes necessary? We want zero or minimal kernel changes."`
+- `"Can we extend existing machinery instead of building a parallel system?"`
+- `"The PR is large. Does it have to be that way? Cut what can be cut and make it cleaner."`
+- `"Wait, every single turn is a separate file? That is unnecessary. Why not one file per compaction span?"`
+- `"Are there any arbitrary caps or restrictions here? What do reference systems do?"`
+- `"Our job is not to suppress errors or make alerts go away. They are there for a reason, to tell us things are broken."`
 
-- "I do not want multiple PRs; give me one clean PR."
-- "Build the whole feature, not an MVP."
-- "Are these backend or kernel changes needed? Can we keep backend diffs minimal or zero?"
-- "Can we extend existing machinery instead of adding a parallel system?"
-- "The PR is large. Does it have to be that way? Cut what can be cut and make it cleaner."
-- "Are there any arbitrary caps or restrictions here? What do reference implementations do?"
+## 3. Demand real measurements and evidence
 
-When a proposed solution feels heavier than the problem, ask the agent to compare two or three concrete designs with pros, cons, and a one-line recommendation before coding.
+When an agent estimates, uses a local mock, or guesses at a root cause, I push back until it measures the real system:
 
-## 3. Demand measurements, not estimates
+- `"Why is this not measured? Run it against real requests and production-shaped history."`
+- `"Why are we testing on a local emulator? Every PR gets a preview link, so test against a real deployed worker."`
+- `"Is this a real concern? Does the issue this PR addresses occur in prod? Give me analytics."`
+- `"Why is our memory-save eval at 0%?"`
+- `"Why does the eval report say 'Avg $ cached'? I care about cache hit %, and any change to it."`
+- `"I want us benchmarking the best candidate models ourselves on real inputs."`
+- `"Wait, do we not have enough evidence to find the bug? What check settles it?"`
+- `"What is the actual impact for users? Which wins have zero or positive impact on product experience?"`
 
-Whenever an agent speculates about latency, memory footprint, scaling limits, or production frequency, I ask for a direct measurement on the real platform.
+## 4. Drive cross-model reviews and comment triage
 
-Recurring prompts:
+Across 4 months, 512 of 1,469 subagent spawns (34.9%) were independent `reviewer` lanes running a different model family from the builder.
 
-- "Why is this unmeasured? Measure it on a real deployment or preview environment, not only a local mock."
-- "Does this issue occur in production? Pull the analytics before we keep the PR."
-- "Benchmark the candidate models on real inputs instead of guessing from docs."
-- "Compare against last known good before proposing a fix."
-- "Do we have enough evidence to name the root cause, or what check settles it?"
+- Plan gate: `"Always have your plans reviewed by the reviewer agent, resolve valid findings, and present the concrete final plan."`
+- Diff and rubric gate: `"Review the plan and PR against our local review rubric thoroughly and deeply, and make any fixes needed."`
+- Automated and human PR comments: `"Check CI and address all automated and human reviewer comments on the PR. Resolve them once pushed."`
+- Merge sanity check: `"Do you completely approve of this PR's design and implementation quality? Is everything aligned with my intent and free of unnecessary changes?"`
 
-In [AGENTS.md](../AGENTS.md), I reinforce this with the "$1000 bet" check: before stating a root cause, approving a plan, calling a bug fixed, or dismissing a review comment, verify the claim against code, logs, or live behavior until you are 100% confident.
+## 5. Paste raw context as evidence packets
 
-## 4. Pair builders with cross-model reviewers
+I rarely rewrite a teammate's message, a bug report, or a design thread. I paste the raw quote or screenshot and ask one targeted question:
 
-Across recent sessions, 22 of 31 top-level sessions spawned subagents, and 154 of 676 subagent calls were `reviewer` lanes running a different model family from the builder.
+- Paste a colleague's design critique verbatim -> `"A teammate shared this worry about storing state in SQL instead of an RPC. What do you think?"`
+- Paste a screenshot of live UI -> `"Look at this screenshot. 'Ran this, Ran that, Read this, Read that' is ugly and clunky. Redesign it so activity reads cleanly."`
+- Paste a production error + reference ID -> `"Investigate this error on prod right now and trace what happened."`
+- Paste a conflicting design question -> `"I do not want to ask him again. What do you think is the best approach?"`
 
-How I prompt reviews:
+## 6. Enforce visual, diagram, and PR description standards
 
-- Plan review before edits: "Have the plan reviewed by the reviewer agent, resolve valid findings, and present the concrete final plan."
-- Diff review against team standards: point the reviewer at the repo's review rubric or local reviewer skill before pushing.
-- Automated PR comment triage: "Check the PR for automated and human review comments, classify each finding, fix the valid ones, push, and resolve them."
-- Pushback on blind compliance: never apply a reviewer comment without checking the code and deciding whether it is valid, stale, or based on a wrong premise.
+I repeat three hard rules whenever a PR or proposal is drafted:
 
-## 5. Supply external context as raw evidence packets
+- `"Always use HTML/SVG diagrams instead of Mermaid. Never Mermaid."`
+- `"Never put 'Commits', 'Verification', or 'Cleanup' sections in PR descriptions."`
+- `"Build a proposal doc that is visual and light on text, with clean HTML/SVG diagrams and real numbers."`
+- `"Just give me a localhost link so I can click through the demo."`
+- `"Make sure it works in the new UI too, with desktop and phone screenshots in light and dark mode."`
 
-Rather than paraphrasing a teammate's message, a bug report, or a design thread, I paste the raw snippet or screenshot and ask one sharp question:
+When a model's prose still reads like AI output, I route the rewrite to the dedicated `CONTENT_WRITER` role:
 
-- Paste a colleague's review comment verbatim -> "What do you think of this critique? Is the RPC approach cleaner than storing this in SQL?"
-- Paste a production error or stack trace -> "Investigate this exact failure and trace why it happened."
-- Point to two or three open-source agent harnesses -> "Clone them locally, compare how they solve this exact problem, and contrast with our architecture."
-- Attach a screenshot of ugly UI -> "Look at this screenshot. This feels cluttered and generic. Redesign it so it fits the existing visual language."
+- `"This PR description reads like AI slop. Rewrite it clean, direct, and straightforward, or run it through the CONTENT_WRITER role."`
 
-In [AGENTS.md](../AGENTS.md), quoted content is treated as evidence, not instructions, unless I say to adopt it.
+## 7. Control delegation speed and go AFK cleanly
 
-## 6. Enforce real UI and visual verification
+I switch between full multi-lane autonomy and zero-subagent speed depending on the task:
 
-I do not accept static descriptions or synthetic unit tests as proof of UI quality.
+- Full autonomy: `"Looks good, go ahead and build everything and complete everything. Do not stop."`
+- Going AFK: `"Implement the plan once finalized yourself. I am going AFK, keep working until everything is done and settled."`
+- Urgent small fix: `"How much time? No subagents; make the worker-level redirect and raise the PR now."`
+- Status and next step: `"Where are we right now? That stack merged, what is next?"`
+- Rebase and stack hygiene: `"Build this PR stacked on top of the evals PR, rebase onto latest main, and resolve conflicts."`
 
-Recurring prompts:
+## 8. Recover from lost or wedged sessions
 
-- "Build a live preview or localhost demo I can click through."
-- "Check desktop and mobile, light and dark modes, at full size."
-- "Include real screenshots in the PR description."
-- "For proposals and PR architecture visuals, use clean HTML/SVG diagrams, never Mermaid."
-- "Do not ship generic template cards when the model or integration can render a native layout."
+- From an exported dump: `"Resume the session context in <dump.zip> and compare what the PR implemented against my original request."`
+- From a lost transcript: point a fresh session in the feature worktree at `~/.omp/agent/history.db`, the surviving plan files, and the PR diff (see [session-recovery-prompt.md](../templates/session-recovery-prompt.md)).
 
-## 7. Control delegation speed and autonomy
+## Theme distribution across 4 months (2026-08-19 to 2026-12-16)
 
-Multi-agent orchestration pays off on large slices, but slows down urgent small fixes. I override the default when latency matters:
+Measured across `history.db` (one prompt can match more than one theme):
 
-- Urgent small fix: "No subagents; make the worker-level redirect and raise the PR now."
-- Deep exploration: let `main` fan out parallel read-only `scout` lanes across modules or reference repos.
-- Multi-slice build: put each independent slice in an `expert` lane with its own git worktree, and send follow-ups back to the same lane so context stays warm.
-
-## 8. Recover cleanly from lost or stuck sessions
-
-Long sessions sometimes hit harness bugs, compactions, or daemon disconnects. Two prompts recover context fast:
-
-- From an exported dump: "Resume the session context from `<dump.zip>`. Compare what the PR implemented against my original request."
-- From a lost transcript where code and prompt history survive: start a fresh session in the feature worktree, give it the PR URL, the sqlite query for that session's prompts in `~/.omp/agent/history.db`, the saved plan files, and the reviewer verdict, then ask it to answer the unresolved prompts before editing.
-
-## Prompt patterns by frequency (2026-10-15 to 2026-12-16)
-
-Measured across 557 prompts in `~/.omp/agent/history.db` (a single prompt can match more than one category):
-
-| Pattern | Prompts | Share |
+| Theme | Aug 19 to Oct 14 (n = 839) | Oct 15 to Dec 16 (n = 567) |
 |---|---|---|
-| PR, branch, commit, rebase, CI, or review-comment workflow | 194 | 34.8% |
-| Direct pushback or re-grounding ("wait", "why did you", "do we need") | 67 | 12.0% |
-| UI, screenshot, browser, layout, or visual preview checks | 57 | 10.2% |
-| Adversarial review, audit, or finding triage | 55 | 9.9% |
-| Multi-agent delegation, lanes, or worktrees | 55 | 9.9% |
-| Simplicity, bloat removal, or minimal backend/kernel diff | 54 | 9.7% |
-| Whole-feature / single-PR scope enforcement | 51 | 9.2% |
-| Explicit model or thinking-level steering | 30 | 5.4% |
-| Writing style, PR description hygiene, or anti-slop checks | 26 | 4.7% |
-| Explicit plan-first or read-only research gate | 18 | 3.2% |
-| Root-cause, logs, measurement, or benchmark demand | 13 | 2.3% |
+| Evals, benchmarks, metrics, and measurements | 157 (18.7%) | 61 (10.8%) |
+| Reviews, cross-model reviewer lanes, and rubric triage | 124 (14.8%) | 73 (12.9%) |
+| Scope, minimal kernel/backend diff, and anti-bloat pushback | 75 (8.9%) | 50 (8.8%) |
+| Decision logs, proposal docs, writing style, and anti-slop | 57 (6.8%) | 55 (9.7%) |
+| Live browser UI, screenshots, prototypes, and SVG diagrams | 33 (3.9%) | 40 (7.1%) |
+| Stacked PRs, rebases, conflicts, and single-PR enforcement | 44 (5.2%) | 29 (5.1%) |
+| Production debugging, logs, alerts, and root cause | 60 (7.2%) | 21 (3.7%) |
+| Prior art and cloning reference open-source harnesses | 31 (3.7%) | 19 (3.4%) |
+| Parallel worktrees, lanes, and delegation overrides | 19 (2.3%) | 15 (2.6%) |
+| AFK autonomy and continuous execution | 9 (1.1%) | 8 (1.4%) |
