@@ -37,7 +37,7 @@ The files at the repository root document my personal Linux workstation setup ac
 ## Work-machine setup (`work-setup/`)
 
 - [work-setup/START-HERE.md](work-setup/START-HERE.md): 15-minute setup and adoption guide for teammates.
-- [work-setup/README.md](work-setup/README.md): full index covering sanitized [oh-my-pi](https://github.com/can1357/oh-my-pi) (OMP) configs, global rules (`AGENTS.md`), custom `expert` dev lane, 7 copy-pasteable templates, 9 archived public skills, 9 deep workflow playbooks, and 4-month measured telemetry (1,406 prompts and 1,274 transcripts through 2026-12-16).
+- [work-setup/README.md](work-setup/README.md): full index covering sanitized [oh-my-pi](https://github.com/can1357/oh-my-pi) (OMP) configs, global rules (`AGENTS.md`), custom `expert` dev lane, 8 copy-pasteable templates (including an auto-merge `REVIEW.md` contract), 9 archived public skills, 10 deep workflow playbooks (including a principal-engineer review rubric), and 4-month measured telemetry (1,406 prompts and 1,274 transcripts through 2026-12-16).
 
 ## Related repositories
 

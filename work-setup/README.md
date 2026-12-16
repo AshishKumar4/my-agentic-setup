@@ -14,7 +14,7 @@ New here and want to adopt this workflow? Begin with [START-HERE.md](START-HERE.
 | [omp/config.yml](omp/config.yml) | Sanitized model roles, compaction order, fallback settings, and reviewer overrides |
 | [omp/models.yml](omp/models.yml) | Sanitized context-window override pattern backed by dated measurements |
 | [omp/agents/expert.md](omp/agents/expert.md) | Custom `expert` dev-lane subagent definition |
-| [templates/README.md](templates/README.md) | 7 copy-pasteable templates (lane briefs, fix briefs, reviews, gates, PRs, decision logs, recovery) |
+| [templates/README.md](templates/README.md) | 8 copy-pasteable templates (lane briefs, fix briefs, reviews, `REVIEW.md` auto-merge contract, gates, PRs, decision logs, recovery) |
 | [skills/README.md](skills/README.md) | Catalog of 9 archived public skills + links to my 6 authored workflow skills |
 | [knowledge-base/end-to-end-build-playbook.md](knowledge-base/end-to-end-build-playbook.md) | How a task runs from spec or bug report to merged PR (worktrees, stacked PRs, AFK runs) |
 | [knowledge-base/prompting-playbook.md](knowledge-base/prompting-playbook.md) | Authentic prompting patterns, pushback phrasing, and steering habits |
@@ -23,6 +23,7 @@ New here and want to adopt this workflow? Begin with [START-HERE.md](START-HERE.
 | [knowledge-base/debugging-and-root-cause.md](knowledge-base/debugging-and-root-cause.md) | Two-root-causes rule, "$1000 bet" self-challenge, and evidence-first debugging |
 | [knowledge-base/ui-and-visual-craft.md](knowledge-base/ui-and-visual-craft.md) | Clickable real-component prototypes, full-size dark/light/phone inspection, HTML/SVG over Mermaid |
 | [knowledge-base/writing-and-pr-standards.md](knowledge-base/writing-and-pr-standards.md) | ASD-STE100 + Zinsser + anti-slop prose, PR structure, commit messages, decision logs |
+| [knowledge-base/principal-review-rubric.md](knowledge-base/principal-review-rubric.md) | Universal principal-engineer review rubric: architectural instincts, pushback triggers, AI-noise filtering, prompt/tool audit, and 10-point pre-submit gate |
 | [knowledge-base/mining-skills-and-rubrics.md](knowledge-base/mining-skills-and-rubrics.md) | How I turn git history, staff-reviewer feedback, and prompt transcripts into skills and rules |
 | [knowledge-base/session-telemetry.md](knowledge-base/session-telemetry.md) | Measured 4-month OMP usage across 1,406 prompts and 1,274 transcripts |
 
