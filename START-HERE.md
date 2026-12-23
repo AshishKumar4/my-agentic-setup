@@ -14,7 +14,7 @@ PI_INSTALL_DIR="$HOME/.bun/bin" \
   curl -fsSL https://omp.sh/install | sh -s -- --binary
 ```
 
-Clone [AshishKumar4/skills](https://github.com/AshishKumar4/skills) and link every installed harness (`omp`, `pi`, Codex, Claude Code, OpenCode, Cursor, Continue) to the single canonical `AGENTS.md` and `skills/` tree:
+Clone [AshishKumar4/skills](https://github.com/AshishKumar4/skills) and link every installed harness (`omp`, `pi`, Codex, Claude Code, OpenCode, Continue) to the single canonical `AGENTS.md` and `skills/` tree:
 
 ```bash
 git clone https://github.com/AshishKumar4/skills.git ~/skills
